@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 LogicLoom Kamil Zwarycz
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Acceptance tests for the four algorithms. A regression in any of them fails
  * CI instead of silently misreporting material, carbon or waste figures.

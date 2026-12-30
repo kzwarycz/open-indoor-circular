@@ -1,8 +1,12 @@
+// SPDX-FileCopyrightText: 2026 LogicLoom Kamil Zwarycz
+// SPDX-License-Identifier: Apache-2.0
 /**
  * M0 guards: no marketing proxies in the output, caller
  * overrides honoured, and locale-independent ordering.
  */
 import { describe, expect, it } from "bun:test";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 
 import * as lib from "../src/index";
 import {
@@ -89,5 +93,46 @@ describe("M0 hygiene", () => {
         ]),
       ]);
     expect(run()).toBe(run());
+  });
+});
+
+const ROOT = resolve(import.meta.dir, "..");
+const SPDX_HEADER =
+  "// SPDX-FileCopyrightText: 2026 LogicLoom Kamil Zwarycz\n// SPDX-License-Identifier: Apache-2.0\n";
+
+function walkTs(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory()
+      ? walkTs(path)
+      : path.endsWith(".ts")
+        ? [path]
+        : [];
+  });
+}
+
+describe("M0 compliance hygiene", () => {
+  it("every TypeScript file carries the Apache-2.0 SPDX header", () => {
+    const files = ["src", "test", "scripts"].flatMap((dir) => walkTs(join(ROOT, dir)));
+    const offenders = files
+      .filter((file) => !readFileSync(file, "utf8").startsWith(SPDX_HEADER))
+      .map((file) => relative(ROOT, file));
+    expect(offenders).toEqual([]);
+  });
+
+  it("src imports only its own relative files (no external modules or node:*)", () => {
+    const specifier =
+      /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)|require\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
+    const offenders: string[] = [];
+    for (const file of walkTs(join(ROOT, "src"))) {
+      const source = readFileSync(file, "utf8");
+      for (const match of source.matchAll(specifier)) {
+        const target = match[1] ?? match[2] ?? match[3] ?? "";
+        if (!/^\.\/[a-z-]+$/.test(target)) {
+          offenders.push(`${relative(ROOT, file)}: ${target}`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 });
