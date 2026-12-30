@@ -8,6 +8,16 @@ Deterministic circular-economy calculations for interior fit-out. Version `0.0.0
 
 This is milestone **M0**: a single self-contained calculation module, its tests and a reproducible benchmark.
 
+## Open Internet Stack
+
+- **Open standards:** Apache-2.0 licensed; waste codes follow the EU List of Waste (Commission Decision 2000/532/EC); planned milestones cover OGC IndoorGML 2.0, GeoJSON (RFC 7946) and CPR/ESPR Digital Product Passport schemas.
+- **Zero vendor lock-in:** pure TypeScript with zero runtime dependencies; no proprietary service, account, network or storage format is required.
+- **Offline reproducibility:** deterministic pure functions with caller-supplied inputs, clock and coefficients; the seeded benchmark produces byte-identical JSON output and SHA-256 hashes across repeated runs.
+
+## GenAI transparency
+
+M0 extraction and hygiene commits, including the initial commit `8dd3b58` and this pre-grant M0 compliance pass, used AI coding assistants under Kamil Zwarycz's review and direction. The M0 code was extracted from proprietary LogicLoom background IP and relicensed under Apache-2.0 by the sole copyright holder; it is **not clean-room** code. All NLnet-funded M1-M5 work will be human-authored with zero GenAI code, test or documentation generation. See [`AI-ASSISTANCE.md`](./AI-ASSISTANCE.md) and [`MILESTONES.md`](./MILESTONES.md).
+
 ```bash
 bun install
 bun test                         # unit tests
@@ -29,10 +39,10 @@ All of this is in `src/circular-calculator.ts` and exported from `src/index.ts`.
 
 ### Tests
 
-`bun test`: **38 tests in 2 files, 130 `expect()` calls, 0 failures** (Bun 1.3.13).
+`bun test`: **40 tests in 2 files, 132 `expect()` calls, 0 failures** (Bun 1.3.13).
 
 - `test/circular-calculator.test.ts`: 34 algorithm acceptance tests (28 `it(...)` call sites, one of which expands to 7 bound-check cases).
-- `test/m0-hygiene.test.ts`: 4 guard tests: no tree-equivalent output, caller rescue horizon honoured, locale-independent ordering, byte-identical repeated output.
+- `test/m0-hygiene.test.ts`: 6 guard tests: no tree-equivalent output, caller rescue horizon honoured, locale-independent ordering, byte-identical repeated output, SPDX headers on all `.ts` files, and relative-only imports in `src/`.
 
 ### Benchmark
 
@@ -78,7 +88,7 @@ GWP (`gwpPerUnit`), recycled content, prices and the baseline waste allowance (`
 None of the following exists in this repository today.
 
 1. **Metric-only API with injected IDs.** All public inputs in metres/millimetres with explicit units, caller-supplied (or content-derived) identifiers, and a required clock. Includes a metric wall/opening geometry module (see below).
-2. **OGC IndoorGML 2.0 mapping.** Rooms as `CellSpace`, walls/openings as `CellSpaceBoundary`, plus the dual (adjacency/connectivity) graph.
+2. **OGC IndoorGML 2.0 mapping.** Rooms as `CellSpace`, walls/openings as `CellBoundary`, plus the dual (adjacency/connectivity) graph (Node/Edge).
 3. **GeoJSON (RFC 7946) export** with an explicit CRS anchor: a documented transform from the local building frame to WGS 84 coordinates.
 4. **Branch-and-bound reference solver** for 2D guillotine cutting, plus evaluation on public 2D packing benchmark instances, so the heuristic's gap to optimal can be measured rather than asserted.
 5. **Digital Product Passport schema** aligned with CPR (Regulation (EU) 2024/3110) and ESPR (Regulation (EU) 2024/1781) for reused and leftover material lots.
@@ -104,6 +114,8 @@ src/index.ts                 public entry point
 test/                        bun:test suites
 scripts/benchmark.ts         seeded benchmark + determinism gate
 .github/workflows/ci.yml     bun test, tsc --noEmit, benchmark
+AI-ASSISTANCE.md             GenAI disclosure and M1-M5 authorship commitment
+MILESTONES.md                planned M1-M5 deliverables and acceptance commands
 ```
 
 ## License

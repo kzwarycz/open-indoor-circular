@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 LogicLoom Kamil Zwarycz
+// SPDX-License-Identifier: Apache-2.0
 /**
  * open-indoor-circular — circular-economy calculations for interior fit-out.
  * Pure functions, zero runtime dependencies, deterministic for a given input
